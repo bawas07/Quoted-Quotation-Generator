@@ -45,32 +45,15 @@ function handleUploadFile(event: Event): void {
   input.value = ''
 
   const reader = new FileReader()
+  reader.onerror = () => {
+    showToast('Failed to read file. Please try again.', 'error')
+  }
   reader.onload = (ev: ProgressEvent<FileReader>) => {
     try {
       const text = ev.target?.result as string
-      const data = JSON.parse(text)
-
-      if (!data || typeof data !== 'object' || !data.schema_version) {
-        showToast("Hmm, this doesn't look like a Quoted file", 'error')
-        return
-      }
-
-      if (data.type === 'quotation') {
-        showToast('Quotation detected — loading editor...', 'success')
-      } else if (data.type === 'workspace_backup') {
-        showToast(
-          `Workspace backup detected — ${data.catalog?.length || 0} items, ${data.history?.length || 0} quotations`,
-          'success',
-        )
-      } else {
-        showToast("Hmm, this doesn't look like a Quoted file", 'error')
-        return
-      }
-
-      // Small delay so the toast is visible before the view switch
-      setTimeout(() => {
-        emit('upload', text)
-      }, 400)
+      // Validate it's valid JSON; AppView handles full schema/type validation
+      JSON.parse(text)
+      emit('upload', text)
     } catch {
       showToast("Couldn't read this file. Is it a valid JSON?", 'error')
     }
@@ -125,7 +108,7 @@ function handleUploadFile(event: Event): void {
           </button>
 
           <!-- Upload JSON -->
-          <button class="cta-btn cta-secondary" style="position:relative;overflow:hidden">
+          <div class="cta-btn cta-secondary" style="position:relative;overflow:hidden">
             <input
               type="file"
               accept=".json"
@@ -140,7 +123,7 @@ function handleUploadFile(event: Event): void {
               </div>
             </div>
             <span class="cta-btn-arrow">→</span>
-          </button>
+          </div>
 
           <!-- Continue Existing -->
           <div class="tooltip-wrap">
@@ -263,7 +246,7 @@ function handleUploadFile(event: Event): void {
       <div class="footer-brand">Quoted <span>| a Quotation Generator</span></div>
       <div class="footer-meta">2026</div>
       <div class="footer-links">
-        <a href="https://github.com/bawas07/quoted-quotation-generator" target="_blank">GitHub</a>
+        <a href="https://github.com/bawas07/quoted-quotation-generator" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="#" @click.prevent="handleCreateNew">Open App</a>
       </div>
     </footer>

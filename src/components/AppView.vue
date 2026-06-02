@@ -410,9 +410,10 @@ onMounted(async () => {
 
       const data = parsed as Record<string, unknown>
 
-      if (data.type === 'workspace_backup') {
+      if (data.type === 'workspace_backup' && data.schema_version === '1.0') {
         importWorkspaceData(data as unknown as WorkspaceBackup)
-        showToast('Workspace restored ✓')
+      } else if (data.type === 'workspace_backup') {
+        showToast('Unsupported workspace backup version.', 'error')
       } else {
         // Treat as quotation file
         const file = new File([props.uploadedJson], 'uploaded.json', { type: 'application/json' })
